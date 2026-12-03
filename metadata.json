@@ -1,0 +1,6 @@
+{
+  "name": "Container 4L",
+  "description": "Architectural visualization and interactive 3D studio for Container 4L, an L-shaped modular residence built from four 40-foot High Cube shipping containers on a sloping hillside.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
