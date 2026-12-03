@@ -328,4 +328,4 @@ export const TECHNICAL_METRICS = [
   { label: 'Fundações', value: '18 Pilotis' },
 ];
 
-export const PHOTOREAL_IMAGE_PATH = '/assets/aistudio/1796216345371_69e5a40a.jpg';
+export const PHOTOREAL_IMAGE_PATH = '/src/assets/images/container_4l_photoreal_zoom_out_1796297574856.jpg';

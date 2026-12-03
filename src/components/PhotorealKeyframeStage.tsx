@@ -204,7 +204,7 @@ export function PhotorealKeyframeStage({
         })}
 
       {showHotspots && activeHotspot && (
-        <div className="absolute bottom-6 right-6 z-20 max-w-sm p-4 rounded-xl bg-black/40 backdrop-blur-md border border-white/20 text-[#eae8e3] shadow-2xl transition-all">
+        <div className="absolute bottom-6 right-6 z-20 max-w-sm p-4 rounded-xl bg-black/20 backdrop-blur-lg border border-white/30 text-[#eae8e3] shadow-2xl transition-all">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-wider text-[#d49b4b] font-semibold">
