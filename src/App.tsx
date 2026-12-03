@@ -11,6 +11,7 @@ import { StudioControlsDrawer } from './components/StudioControlsDrawer';
 import {
   CameraPresetId,
   DockTabId,
+  DrawingSheetId,
   LIGHTING_PRESETS,
   LightingConfig,
   MaterialConfig,
@@ -22,6 +23,7 @@ export default function App() {
   const viewportRef = useRef<ContainerViewport3DHandle>(null);
 
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
+  const [selectedDrawingSheet, setSelectedDrawingSheet] = useState<DrawingSheetId>('floor-plan');
   const [activeTab, setActiveTab] = useState<DockTabId>('camera');
   const [isControlsDrawerOpen, setIsControlsDrawerOpen] = useState(false);
 
@@ -236,7 +238,10 @@ export default function App() {
         className="relative w-full h-[calc(100vh-56px)] min-h-[580px] overflow-hidden"
       >
         {viewMode === 'drawings' ? (
-          <ArchitecturalDrawings onClose={() => setViewMode('3d')} />
+          <ArchitecturalDrawings
+            initialSheet={selectedDrawingSheet}
+            onClose={() => setViewMode('3d')}
+          />
         ) : (
           <>
             {viewMode !== 'photoreal' && (
@@ -300,7 +305,10 @@ export default function App() {
         materials={materials}
         onChangeMaterials={setMaterials}
         onJumpToViewport={() => jumpToViewport('3d')}
-        onJumpToDrawings={() => jumpToViewport('drawings')}
+        onJumpToDrawings={(sheetId) => {
+          if (sheetId) setSelectedDrawingSheet(sheetId);
+          jumpToViewport('drawings');
+        }}
       />
     </div>
   );

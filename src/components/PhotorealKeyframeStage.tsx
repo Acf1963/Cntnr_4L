@@ -22,11 +22,11 @@ const ARCHITECTURAL_HOTSPOTS: Hotspot[] = [
   },
   {
     id: 'steel',
-    xPercent: 18,
-    yPercent: 45,
+    xPercent: 32,
+    yPercent: 56,
     title: 'Contêiner 40′ High Cube',
     material: 'Aço corrugado grafite fosco · Pátina sutil nas emendas',
-    detail: 'Portas duplas originais de carga com 4 barras verticais de travamento preservadas na extremidade esquerda.',
+    detail: 'Portas duplas originais de carga com barras verticais de travamento preservadas no topo frontal da ala íntima.',
   },
   {
     id: 'glazing',
@@ -204,7 +204,7 @@ export function PhotorealKeyframeStage({
         })}
 
       {showHotspots && activeHotspot && (
-        <div className="absolute bottom-6 right-6 z-20 max-w-sm p-4 rounded-xl bg-black/20 backdrop-blur-lg border border-white/30 text-[#eae8e3] shadow-2xl transition-all">
+        <div className="absolute bottom-6 left-6 z-20 max-w-[345px] p-4 rounded-xl bg-black/20 backdrop-blur-lg border border-white/30 text-[#eae8e3] shadow-2xl transition-all">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-wider text-[#d49b4b] font-semibold">

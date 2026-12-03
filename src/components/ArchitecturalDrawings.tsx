@@ -17,11 +17,12 @@ import {
 import { DRAWING_SHEETS, DrawingSheetId } from '../types/architecture';
 
 interface ArchitecturalDrawingsProps {
+  initialSheet?: DrawingSheetId;
   onClose?: () => void;
 }
 
-export function ArchitecturalDrawings({ onClose }: ArchitecturalDrawingsProps) {
-  const [activeSheet, setActiveSheet] = useState<DrawingSheetId>('floor-plan');
+export function ArchitecturalDrawings({ initialSheet = 'floor-plan', onClose }: ArchitecturalDrawingsProps) {
+  const [activeSheet, setActiveSheet] = useState<DrawingSheetId>(initialSheet);
   const [isPaperLight, setIsPaperLight] = useState(false);
   const [showDimensions, setShowDimensions] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
@@ -29,6 +30,10 @@ export function ArchitecturalDrawings({ onClose }: ArchitecturalDrawingsProps) {
   const [showLevels, setShowLevels] = useState(true);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [hoveredDimension, setHoveredDimension] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveSheet(initialSheet);
+  }, [initialSheet]);
 
   const svgContainerRef = useRef<HTMLDivElement>(null);
 
@@ -480,11 +485,11 @@ function FloorPlanSvg({
   showLevels,
   isPaperLight,
 }: SheetSvgProps) {
-  // Geometry parameters (in SVG canvas coordinates 1400 × 960)
+  // Geometry parameters (in SVG canvas coordinates 1380 × 940)
   // Scale: 46 px per meter.
   const S = 46;
   const X0 = 260; // Left container outer edge
-  const Y0 = 200; // Rear outer container edge
+  const Y0 = 150; // Rear outer container edge (clear of bottom Title Block)
 
   const W_LEFT = 4.88 * S; // 224.5 px (Contêineres #1 e #2)
   const L_CONT = 12.19 * S; // 560.7 px (40 pés)
@@ -569,9 +574,9 @@ function FloorPlanSvg({
             <g key={col.label}>
               <line
                 x1={col.x}
-                y1={Y0 - 110}
+                y1={Y0 - 98}
                 x2={col.x}
-                y2={Y0 + L_CONT + 60}
+                y2={Y0 + L_CONT + 44}
                 stroke={gridColor}
                 strokeWidth="0.9"
                 strokeDasharray="8 4 2 4"
@@ -579,15 +584,15 @@ function FloorPlanSvg({
               />
               <circle
                 cx={col.x}
-                cy={Y0 - 110}
-                r="13"
+                cy={Y0 - 98}
+                r="12"
                 fill={bg}
                 stroke={gridColor}
                 strokeWidth="1.4"
               />
               <text
                 x={col.x}
-                y={Y0 - 106}
+                y={Y0 - 94}
                 fill={textColor}
                 fontSize="12"
                 fontWeight="600"
@@ -822,34 +827,39 @@ function FloorPlanSvg({
         {/* Rear Kitchen Window: 4.59m wide centered (x: 580 to 790) */}
         <rect x={X_RIGHT_START + 120} y={Y0 - 4} width="210" height="8" fill={glassColor} />
         <line x1={X_RIGHT_START + 120} y1={Y0} x2={X_RIGHT_START + 330} y2={Y0} stroke={wallThick} strokeWidth="1" />
-        <g transform={`translate(${X_RIGHT_START + 225}, ${Y0 - 14})`}>
+        <g transform={`translate(${X_RIGHT_START + 225}, ${Y0 - 16})`}>
           <rect x="-85" y="-10" width="170" height="15" fill={bg} rx="2" opacity="0.9" />
           <text x="0" y="2" fill={glassColor} fontSize="8.5" textAnchor="middle" fontWeight="600" fontFamily="JetBrains Mono, monospace">
             J01 · VIDRO (4,59 × 2,50 m)
           </text>
         </g>
 
-        {/* East Outer End Wall (x = X_RIGHT_END) */}
-        <rect
-          x={X_RIGHT_END - 4}
-          y={Y0 - 4}
-          width="8"
-          height={D_RIGHT + 8}
-          fill={wallFill}
-          stroke={wallStroke}
-          strokeWidth="1.2"
-        />
-        <text
-          x={X_RIGHT_END + 18}
-          y={Y0 + D_RIGHT * 0.5}
-          fill={subTextColor}
-          fontSize="9"
-          fontFamily="JetBrains Mono, monospace"
-          transform={`rotate(90 ${X_RIGHT_END + 18} ${Y0 + D_RIGHT * 0.5})`}
-          textAnchor="middle"
-        >
-          PAREDE CEGA CONTÊINER #3/#4
-        </text>
+        {/* East End Wall (Topo Leste - Portas Duplas Originais de Carga C03 + C04) */}
+        <g id="cargo-doors-east-topo">
+          <rect x={X_RIGHT_END - 4} y={Y0 - 4} width="8" height={D_RIGHT + 8} fill={wallFill} stroke={dimColor} strokeWidth="1.4" />
+          {/* Double leaf seams for C03 and C04 */}
+          <line x1={X_RIGHT_END - 6} y1={Y0 + W_CONT_SINGLE * 0.5} x2={X_RIGHT_END + 6} y2={Y0 + W_CONT_SINGLE * 0.5} stroke={dimColor} strokeWidth="1.8" />
+          <line x1={X_RIGHT_END - 6} y1={Y0 + W_CONT_SINGLE + W_CONT_SINGLE * 0.5} x2={X_RIGHT_END + 6} y2={Y0 + W_CONT_SINGLE + W_CONT_SINGLE * 0.5} stroke={dimColor} strokeWidth="1.8" />
+          {/* ISO Corner Posts */}
+          <rect x={X_RIGHT_END - 6} y={Y0 - 4} width="10" height="10" fill={wallThick} />
+          <rect x={X_RIGHT_END - 6} y={Y0 + W_CONT_SINGLE - 5} width="10" height="10" fill={wallThick} />
+          <rect x={X_RIGHT_END - 6} y={Y0 + D_RIGHT - 6} width="10" height="10" fill={wallThick} />
+          <g transform={`translate(${X_RIGHT_END + 24}, ${Y0 + D_RIGHT * 0.5})`}>
+            <rect x="-72" y="-52" width="14" height="104" fill={bg} rx="2" opacity="0.94" />
+            <text
+              x="0"
+              y="0"
+              fill={dimColor}
+              fontSize="7.8"
+              fontWeight="600"
+              fontFamily="JetBrains Mono, monospace"
+              transform="rotate(90 0 0)"
+              textAnchor="middle"
+            >
+              PORTAS CARGA TOPO
+            </text>
+          </g>
+        </g>
 
         {/* South Wall (facing Deck): 7.30m Panoramic Sliding Glass Bay */}
         <rect x={X_RIGHT_START} y={Y_DECK - 4} width={W_DECK * 0.62} height="8" fill={glassColor} />
@@ -870,67 +880,55 @@ function FloorPlanSvg({
           </text>
         </g>
 
-        {/* Furniture Layout: Sala de Estar e Cozinha/Jantar */}
+        {/* Furniture Layout: Cozinha em L com Ilha e Sala de Estar à direita */}
         {showFurniture && (
           <g id="social-furniture" opacity="0.9">
-            {/* Living Room Area (Sala de Estar) */}
-            <g transform={`translate(${X_RIGHT_START + 40}, ${Y0 + W_CONT_SINGLE + 12})`}>
-              {/* L-shaped Sofa */}
+            {/* Kitchen & Gourmet Island in L-shape on Left side */}
+            <g transform={`translate(${X_RIGHT_START + 12}, ${Y0 + 12})`}>
               <path
-                d="M 0 0 L 160 0 L 160 38 L 42 38 L 42 75 L 0 75 Z"
+                d="M 0 0 L 240 0 L 240 34 L 34 34 L 34 95 L 0 95 Z"
+                fill="#2d302a"
+                stroke={wallStroke}
+                strokeWidth="1.2"
+              />
+              <text x="120" y="21" fill={subTextColor} fontSize="8" textAnchor="middle">BANCADA COZINHA EM L (PIA + COOKTOP)</text>
+
+              <g transform={`translate(45, 52)`}>
+                <rect x="0" y="0" width="160" height="46" rx="2" fill="#353832" stroke={dimColor} strokeWidth="1.2" />
+                <text x="80" y="27" fill={textColor} fontSize="9" fontWeight="600" textAnchor="middle">
+                  ILHA GOURMET (3,50 × 1,05 m)
+                </text>
+                {[35, 80, 125].map((sx, i) => (
+                  <circle key={`stool-${i}`} cx={sx} cy="60" r="7" fill="#444740" stroke={wallStroke} strokeWidth="1" />
+                ))}
+              </g>
+            </g>
+
+            {/* Living Room Area (Sala de Estar on the Right side) */}
+            <g transform={`translate(${X_RIGHT_START + 280}, ${Y0 + W_CONT_SINGLE + 12})`}>
+              <path
+                d="M 0 0 L 170 0 L 170 40 L 45 40 L 45 80 L 0 80 Z"
                 fill="#373a34"
                 stroke={wallStroke}
                 strokeWidth="1.2"
               />
-              {/* Coffee table */}
-              <rect x="55" y="46" width="65" height="34" rx="2" fill="#2b2d28" stroke={dimColor} strokeWidth="1" />
-              <text x="87" y="66" fill={subTextColor} fontSize="8" textAnchor="middle">MESA CENTRO</text>
-              {/* Armchair */}
-              <rect x="130" y="52" width="34" height="34" rx="2" fill="#373a34" stroke={wallStroke} strokeWidth="1" />
-            </g>
-
-            {/* Kitchen & Dining Area (Cozinha com Ilha e Jantar) */}
-            <g transform={`translate(${X_RIGHT_START + 235}, ${Y0 + 12})`}>
-              {/* Linear Counter against North wall */}
-              <rect x="0" y="0" width="250" height="34" fill="#2d302a" stroke={wallStroke} strokeWidth="1.2" />
-              <text x="125" y="20" fill={subTextColor} fontSize="8" textAnchor="middle">BANCADA COZINHA 5,60 m (PIA + COOKTOP)</text>
-
-              {/* Kitchen Island */}
-              <rect x="30" y="52" width="160" height="46" rx="2" fill="#353832" stroke={dimColor} strokeWidth="1.2" />
-              <text x="110" y="77" fill={textColor} fontSize="9" fontWeight="600" textAnchor="middle">
-                ILHA GOURMET (3,50 × 1,05 m)
-              </text>
-              {/* 3 Stools */}
-              {[45, 95, 145].map((sx, i) => (
-                <circle key={`stool-${i}`} cx={sx} cy="112" r="7" fill="#444740" stroke={wallStroke} strokeWidth="1" />
-              ))}
-            </g>
-
-            {/* Dining Table */}
-            <g transform={`translate(${X_RIGHT_START + 50}, ${Y0 + 18})`}>
-              <rect x="0" y="0" width="105" height="48" rx="3" fill="#323530" stroke={wallStroke} strokeWidth="1.2" />
-              <text x="52" y="28" fill={subTextColor} fontSize="8" textAnchor="middle">MESA DE JANTAR (6 LUGARES)</text>
-              {/* 6 Chairs */}
-              {[15, 52, 90].map((cx, i) => (
-                <g key={`ch-${i}`}>
-                  <rect x={cx - 10} y="-10" width="20" height="8" rx="2" fill="#444740" />
-                  <rect x={cx - 10} y="50" width="20" height="8" rx="2" fill="#444740" />
-                </g>
-              ))}
+              <rect x="60" y="48" width="70" height="36" rx="2" fill="#2b2d28" stroke={dimColor} strokeWidth="1" />
+              <text x="95" y="70" fill={subTextColor} fontSize="8" textAnchor="middle">MESA CENTRO</text>
+              <rect x="140" y="55" width="34" height="34" rx="2" fill="#373a34" stroke={wallStroke} strokeWidth="1" />
             </g>
           </g>
         )}
 
         {/* Room Labels for Social Wing */}
-        <g transform={`translate(${X_RIGHT_START + 60}, ${Y0 + 155})`}>
-          <rect x="-8" y="-12" width="160" height="34" fill={bg} opacity="0.94" rx="3" />
-          <text x="0" y="0" fill={textColor} fontSize="13" fontWeight="700">SALA DE ESTAR</text>
-          <text x="0" y="16" fill={dimColor} fontSize="11" fontFamily="JetBrains Mono, monospace">31,3 m² · PÉ-DIREITO 2,70 m</text>
-        </g>
-        <g transform={`translate(${X_RIGHT_START + 300}, ${Y0 + 155})`}>
+        <g transform={`translate(${X_RIGHT_START + 110}, ${Y0 + 155})`}>
           <rect x="-8" y="-12" width="165" height="34" fill={bg} opacity="0.94" rx="3" />
           <text x="0" y="0" fill={textColor} fontSize="13" fontWeight="700">COZINHA & JANTAR</text>
           <text x="0" y="16" fill={dimColor} fontSize="11" fontFamily="JetBrains Mono, monospace">23,9 m² · PÉ-DIREITO 2,70 m</text>
+        </g>
+        <g transform={`translate(${X_RIGHT_START + 360}, ${Y0 + 155})`}>
+          <rect x="-8" y="-12" width="160" height="34" fill={bg} opacity="0.94" rx="3" />
+          <text x="0" y="0" fill={textColor} fontSize="13" fontWeight="700">SALA DE ESTAR</text>
+          <text x="0" y="16" fill={dimColor} fontSize="11" fontFamily="JetBrains Mono, monospace">31,3 m² · PÉ-DIREITO 2,70 m</text>
         </g>
         {showLevels && (
           <g transform={`translate(${X_RIGHT_START + 235}, ${Y0 + 188})`}>
@@ -949,13 +947,13 @@ function FloorPlanSvg({
         )}
 
         {/* Container Module Identification Tags (positioned in the clean horizontal channel above North wall) */}
-        <g transform={`translate(${X_RIGHT_START + 12}, ${Y0 - 18})`}>
+        <g transform={`translate(${X_RIGHT_START + 12}, ${Y0 - 16})`}>
           <rect x="-4" y="-9" width="98" height="13" fill={bg} rx="2" opacity="0.95" stroke={dimColor} strokeWidth="0.6" />
           <text fill={dimColor} fontSize="8" fontWeight="600" fontFamily="JetBrains Mono, monospace">
             C04 · 40′ HC COZINHA
           </text>
         </g>
-        <g transform={`translate(${X_RIGHT_START + L_CONT - 128}, ${Y0 - 18})`}>
+        <g transform={`translate(${X_RIGHT_START + L_CONT - 128}, ${Y0 - 16})`}>
           <rect x="-4" y="-9" width="124" height="13" fill={bg} rx="2" opacity="0.95" stroke={dimColor} strokeWidth="0.6" />
           <text fill={dimColor} fontSize="8" fontWeight="600" fontFamily="JetBrains Mono, monospace">
             C03 · 40′ HC SALA DE ESTAR
@@ -992,132 +990,195 @@ function FloorPlanSvg({
         {/* Outer Steel Walls (Paredes de Contêiner Cortadas) */}
         {/* West Wall (Parede Externa Esquerda) */}
         <rect x={X0 - 4} y={Y0 - 4} width="8" height={L_CONT + 8} fill={wallFill} stroke={wallStroke} strokeWidth="1.2" />
-        {/* Windows along West: Bedroom 2 window and Suite window */}
-        <rect x={X0 - 4} y={Y0 + 110} width="8" height="70" fill={glassColor} />
-        <rect x={X0 - 4} y={Y0 + 380} width="8" height="90" fill={glassColor} />
+        {/* Window along West matching sketch: Suite 2 window only (Suite Principal wall is solid blank) */}
+        <rect x={X0 - 4} y={Y0 + 42} width="8" height="68" fill={glassColor} />
+        <line x1={X0} y1={Y0 + 42} x2={X0} y2={Y0 + 110} stroke={wallThick} strokeWidth="1" />
 
-        {/* North Wall (Fundos da Ala Íntima) */}
+        {/* North End Wall (Topo Norte - Parede cega com cantoneiras ISO) */}
         <rect x={X0 - 4} y={Y0 - 4} width={W_LEFT + 8} height="8" fill={wallFill} stroke={wallStroke} strokeWidth="1.2" />
+        <rect x={X0 - 4} y={Y0 - 4} width="10" height="10" fill={wallThick} />
+        <rect x={X0 + W_CONT_SINGLE - 5} y={Y0 - 4} width="10" height="10" fill={wallThick} />
+        <rect x={X_RIGHT_START - 6} y={Y0 - 4} width="10" height="10" fill={wallThick} />
 
-        {/* South Wall (Frontal da Ala Íntima) */}
-        <rect x={X0 - 4} y={Y0 + L_CONT - 4} width={W_LEFT + 8} height="8" fill={wallFill} stroke={wallStroke} strokeWidth="1.2" />
-        {/* Preserved Cargo Double Doors at the Front (+Z) */}
-        <line
-          x1={X0}
-          y1={Y0 + L_CONT}
-          x2={X0 + W_CONT_SINGLE}
-          y2={Y0 + L_CONT}
-          stroke={dimColor}
-          strokeWidth="2.5"
-        />
-        <text x={X0 + W_CONT_SINGLE * 0.5} y={Y0 + L_CONT + 16} fill={dimColor} fontSize="8" textAnchor="middle" fontWeight="600">
-          PORTAS DE CARGA ORIGINAIS (2.44 × 2.90 m)
-        </text>
-
-        {/* Interior Drywall Partitions */}
-        {/* Partition between Bedroom 2 and Bathrooms */}
-        <rect x={X0} y={Y0 + 175} width={W_LEFT} height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
-        {/* Partition between Bathrooms and Suite Master */}
-        <rect x={X0} y={Y0 + 295} width={W_LEFT} height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
-        {/* Dividing wall between Suite Bath and Social Bath */}
-        <rect x={X0 + 115} y={Y0 + 175} width="6" height="120" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
-        {/* Corridor Partition */}
-        <rect x={X0 + W_LEFT - 35} y={Y0 + 175} width="6" height="120" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
-
-        {/* Interior Doors with Swing Arcs */}
-        {/* Door Bedroom 2 */}
-        <g transform={`translate(${X0 + W_LEFT - 35}, ${Y0 + 175})`}>
-          <line x1="0" y1="0" x2="-28" y2="-28" stroke={wallThick} strokeWidth="1.2" />
-          <path d="M 0 -28 A 28 28 0 0 1 -28 0" fill="none" stroke={dimColor} strokeWidth="0.8" strokeDasharray="2 2" />
+        {/* South End Wall (Topo Sul - Portas Duplas Originais de Carga C01 + C02 com cantoneiras ISO) */}
+        <g id="cargo-doors-south-topo">
+          <rect x={X0 - 4} y={Y0 + L_CONT - 4} width={W_LEFT + 8} height="8" fill={wallFill} stroke={dimColor} strokeWidth="1.4" />
+          {/* Double leaf seams for C01 and C02 */}
+          <line x1={X0 + W_CONT_SINGLE * 0.5} y1={Y0 + L_CONT - 6} x2={X0 + W_CONT_SINGLE * 0.5} y2={Y0 + L_CONT + 6} stroke={dimColor} strokeWidth="1.8" />
+          <line x1={X0 + W_CONT_SINGLE * 1.5} y1={Y0 + L_CONT - 6} x2={X0 + W_CONT_SINGLE * 1.5} y2={Y0 + L_CONT + 6} stroke={dimColor} strokeWidth="1.8" />
+          {/* 4 vertical locking bars per container pair on exterior face */}
+          {[0.18, 0.36, 0.64, 0.82].map((f, idx) => (
+            <g key={`bar-topo-${idx}`}>
+              <circle cx={X0 + W_CONT_SINGLE * f} cy={Y0 + L_CONT + 4} r="1.8" fill={dimColor} />
+              <circle cx={X0 + W_CONT_SINGLE + W_CONT_SINGLE * f} cy={Y0 + L_CONT + 4} r="1.8" fill={dimColor} />
+            </g>
+          ))}
+          {/* ISO Corner Posts */}
+          <rect x={X0 - 4} y={Y0 + L_CONT - 6} width="10" height="10" fill={wallThick} />
+          <rect x={X0 + W_CONT_SINGLE - 5} y={Y0 + L_CONT - 6} width="10" height="10" fill={wallThick} />
+          <rect x={X_RIGHT_START - 6} y={Y0 + L_CONT - 6} width="10" height="10" fill={wallThick} />
+          <g transform={`translate(${X0 + W_LEFT * 0.5}, ${Y0 + L_CONT + 52})`}>
+            <rect x="-92" y="-9" width="184" height="14" fill={bg} rx="2" opacity="0.94" />
+            <text
+              x="0"
+              y="1"
+              fill={dimColor}
+              fontSize="7.8"
+              fontWeight="600"
+              fontFamily="JetBrains Mono, monospace"
+              textAnchor="middle"
+            >
+              PORTAS CARGA TOPO (2 × 2,44 m)
+            </text>
+          </g>
         </g>
-        {/* Door Suite Master */}
-        <g transform={`translate(${X0 + W_LEFT - 35}, ${Y0 + 295})`}>
-          <line x1="0" y1="0" x2="-28" y2="28" stroke={wallThick} strokeWidth="1.2" />
-          <path d="M 0 28 A 28 28 0 0 0 -28 0" fill="none" stroke={dimColor} strokeWidth="0.8" strokeDasharray="2 2" />
+
+        {/* East Wall of Intimate Wing (facing Kitchen and full Deck Glazing J03) */}
+        {/* Solid wall segment adjacent to Kitchen (Y0 to Y0 + 165) */}
+        <rect x={X_RIGHT_START - 4} y={Y0} width="8" height="165" fill={wallFill} stroke={wallStroke} strokeWidth="1.2" />
+        {/* Open passage from Social Wing (Sala) into short hall: Y0 + 165 to Y_DECK */}
+        {/* Full Panoramic Glazed Facade & Door facing Deck (J03): Y_DECK to Y0 + L_CONT */}
+        <rect x={X_RIGHT_START - 4} y={Y_DECK} width="8" height={L_CONT - D_RIGHT} fill={glassColor} />
+        <line x1={X_RIGHT_START} y1={Y_DECK} x2={X_RIGHT_START} y2={Y0 + L_CONT} stroke={wallThick} strokeWidth="1.4" />
+        {/* Deck glass door swing arc from hallway onto Deck */}
+        <g transform={`translate(${X_RIGHT_START}, ${Y_DECK + 44})`}>
+          <line x1="0" y1="0" x2="28" y2="-20" stroke={wallThick} strokeWidth="1.2" />
+          <path d="M 28 -20 A 34 34 0 0 1 34 0" fill="none" stroke={glassColor} strokeWidth="0.9" strokeDasharray="2 2" />
+        </g>
+        <g transform={`translate(${X_RIGHT_START + 18}, ${Y_DECK + 195})`}>
+          <rect x="-4" y="-82" width="14" height="164" fill={bg} rx="2" opacity="0.94" />
+          <text
+            x="6"
+            y="0"
+            fill={glassColor}
+            fontSize="8"
+            fontWeight="600"
+            fontFamily="JetBrains Mono, monospace"
+            transform="rotate(90 6 0)"
+            textAnchor="middle"
+          >
+            J03 · VIDRAÇA DECK (7,30 × 2,50 m)
+          </text>
         </g>
 
-        {/* Furniture in Bedrooms & Bathrooms */}
+        {/* Interior Drywall Partitions matching user sketch (No corridor wall inside bedrooms!) */}
+        {/* Partition between Suite 2 and WC Suite 2 (with WC doorway gap X0+18..X0+52) */}
+        <rect x={X0} y={Y0 + 165} width="18" height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
+        <rect x={X0 + 52} y={Y0 + 165} width={W_LEFT - 104} height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
+        {/* Jamb stub closing Suite 2 entrance doorway on East side */}
+        <rect x={X_RIGHT_START - 16} y={Y0 + 165} width="16" height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
+        {/* Partition between WC Suite 2 and WC Principal */}
+        <rect x={X0} y={Y0 + 265} width={W_LEFT - 52} height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
+        {/* Partition between WC Principal and Suite Principal (with WC doorway gap X0+18..X0+52) */}
+        <rect x={X0} y={Y0 + 365} width="18" height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
+        <rect x={X0 + 52} y={Y0 + 365} width={W_LEFT - 104} height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
+        {/* Jamb stub closing Suite Principal entrance doorway on East side */}
+        <rect x={X_RIGHT_START - 16} y={Y0 + 365} width="16" height="6" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
+        {/* Short Hallway Partition ONLY alongside the two WCs (Y0 + 165 to Y0 + 365) */}
+        <rect x={X_RIGHT_START - 52} y={Y0 + 165} width="6" height="206" fill={wallFill} stroke={wallStroke} strokeWidth="1" />
+
+        {/* Interior Doors with Swing Arcs matching user sketch */}
+        {/* Door Suite 2 Entrance (at North-East end of short hall, swinging into Suite 2) */}
+        <g transform={`translate(${X_RIGHT_START - 52}, ${Y0 + 165})`}>
+          <line x1="0" y1="0" x2="26" y2="-26" stroke={wallThick} strokeWidth="1.2" />
+          <path d="M 26 -26 A 36 36 0 0 1 36 0" fill="none" stroke={dimColor} strokeWidth="0.8" strokeDasharray="2 2" />
+        </g>
+        {/* Door Suite Principal Entrance (at South-East end of short hall, swinging into Suite Principal) */}
+        <g transform={`translate(${X_RIGHT_START - 52}, ${Y0 + 365})`}>
+          <line x1="0" y1="0" x2="26" y2="26" stroke={wallThick} strokeWidth="1.2" />
+          <path d="M 26 26 A 36 36 0 0 0 36 0" fill="none" stroke={dimColor} strokeWidth="0.8" strokeDasharray="2 2" />
+        </g>
+        {/* Door WC Suite 2 (near West wall, swinging North into WC Suite 2) */}
+        <g transform={`translate(${X0 + 18}, ${Y0 + 165})`}>
+          <line x1="0" y1="0" x2="24" y2="24" stroke={wallThick} strokeWidth="1.2" />
+          <path d="M 24 24 A 34 34 0 0 1 0 34" fill="none" stroke={dimColor} strokeWidth="0.8" strokeDasharray="2 2" />
+        </g>
+        {/* Door WC Suite Principal (near West wall, swinging North into WC Principal) */}
+        <g transform={`translate(${X0 + 18}, ${Y0 + 365})`}>
+          <line x1="0" y1="0" x2="24" y2="-24" stroke={wallThick} strokeWidth="1.2" />
+          <path d="M 24 -24 A 34 34 0 0 0 0 -34" fill="none" stroke={dimColor} strokeWidth="0.8" strokeDasharray="2 2" />
+        </g>
+
+        {/* Furniture in Suites, Bathrooms & Wall-mounted Closets with explicit dimensions */}
         {showFurniture && (
-          <g id="intimate-furniture" opacity="0.9">
-            {/* Bedroom 2 (Quarto de Hóspedes / Estúdio) */}
-            <g transform={`translate(${X0 + 18}, ${Y0 + 20})`}>
-              <rect x="0" y="0" width="85" height="95" rx="3" fill="#323530" stroke={wallStroke} strokeWidth="1.2" />
-              <rect x="6" y="8" width="73" height="26" rx="2" fill="#585c54" />
-              <text x="42" y="55" fill={subTextColor} fontSize="8" textAnchor="middle">CAMA CASAL</text>
-              {/* Desk */}
-              <rect x="110" y="0" width="48" height="28" rx="2" fill="#2d302a" stroke={wallStroke} strokeWidth="1" />
-              <rect x="122" y="32" width="24" height="18" rx="2" fill="#3a3d36" />
-              <text x="134" y="18" fill={subTextColor} fontSize="7" textAnchor="middle">ESTÚDIO</text>
+          <g id="intimate-furniture" opacity="0.92">
+            {/* Suite 2 (North end): Centered bed with wall */}
+            <g transform={`translate(${X0 + (W_LEFT - 82) * 0.5}, ${Y0 + 14})`}>
+              <rect x="0" y="0" width="82" height="92" rx="3" fill="#323530" stroke={wallStroke} strokeWidth="1.2" />
+              <rect x="4" y="8" width="74" height="24" rx="2" fill="#585c54" />
+              <text x="41" y="54" fill={subTextColor} fontSize="8" textAnchor="middle">CAMA CASAL</text>
+            </g>
+            {/* Suite 2 Built-in Closet against partition wall (between Suite 2 and WC Suite 2) */}
+            <g transform={`translate(${X0 + 70}, ${Y0 + 137})`}>
+              <rect x="0" y="0" width="94" height="28" rx="1" fill="#2d302a" stroke={dimColor} strokeWidth="1" />
+              <text x="47" y="17" fill={dimColor} fontSize="7" fontWeight="600" textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+                CLOSET 2,05 × 0,60 m
+              </text>
             </g>
 
-            {/* Social Bathroom */}
-            <g transform={`translate(${X0 + 18}, ${Y0 + 185})`}>
-              {/* Shower Box */}
-              <rect x="0" y="0" width="42" height="44" fill="none" stroke={glassColor} strokeWidth="1.2" />
-              <line x1="0" y1="0" x2="42" y2="44" stroke={glassColor} strokeWidth="0.8" strokeDasharray="3 3" />
-              {/* Toilet & Sink */}
-              <rect x="52" y="60" width="24" height="18" rx="2" fill="#444740" />
-              <circle cx="22" cy="70" r="9" fill="#444740" />
+            {/* WC Suite 2 */}
+            <g transform={`translate(${X0 + 105}, ${Y0 + 173})`}>
+              <rect x="26" y="2" width="38" height="44" fill="none" stroke={glassColor} strokeWidth="1.2" />
+              <line x1="26" y1="2" x2="64" y2="46" stroke={glassColor} strokeWidth="0.8" strokeDasharray="3 3" />
+              <rect x="0" y="6" width="20" height="16" rx="2" fill="#444740" />
+              <circle cx="10" cy="68" r="8" fill="#444740" />
             </g>
 
-            {/* Suite Master Bathroom */}
-            <g transform={`translate(${X0 + 18}, ${Y0 + 242})`}>
-              {/* Shower Box */}
-              <rect x="0" y="0" width="42" height="44" fill="none" stroke={glassColor} strokeWidth="1.2" />
-              <line x1="0" y1="0" x2="42" y2="44" stroke={glassColor} strokeWidth="0.8" strokeDasharray="3 3" />
-              {/* Toilet & Vanity */}
-              <rect x="52" y="0" width="30" height="20" rx="2" fill="#444740" />
-              <circle cx="67" cy="32" r="9" fill="#444740" />
+            {/* WC Suite Principal */}
+            <g transform={`translate(${X0 + 105}, ${Y0 + 275})`}>
+              <rect x="26" y="38" width="38" height="44" fill="none" stroke={glassColor} strokeWidth="1.2" />
+              <line x1="26" y1="38" x2="64" y2="82" stroke={glassColor} strokeWidth="0.8" strokeDasharray="3 3" />
+              <rect x="0" y="62" width="20" height="16" rx="2" fill="#444740" />
+              <circle cx="10" cy="18" r="8" fill="#444740" />
             </g>
 
-            {/* Suite Master (Suíte Principal com Closet) */}
-            <g transform={`translate(${X0 + 20}, ${Y0 + 315})`}>
-              {/* King Size Bed */}
-              <rect x="0" y="0" width="105" height="110" rx="3" fill="#323530" stroke={wallStroke} strokeWidth="1.2" />
-              <rect x="8" y="10" width="42" height="28" rx="2" fill="#585c54" />
-              <rect x="55" y="10" width="42" height="28" rx="2" fill="#585c54" />
-              <text x="52" y="65" fill={subTextColor} fontSize="8" textAnchor="middle">CAMA QUEEN / KING</text>
-              {/* 2 Nightstands */}
-              <rect x="-18" y="0" width="15" height="24" rx="2" fill="#2d302a" stroke={wallStroke} strokeWidth="1" />
-              <rect x="108" y="0" width="15" height="24" rx="2" fill="#2d302a" stroke={wallStroke} strokeWidth="1" />
-
-              {/* Wardrobe / Closet against south wall */}
-              <rect x="0" y="135" width="140" height="34" rx="2" fill="#2d302a" stroke={wallStroke} strokeWidth="1" />
-              <text x="70" y="156" fill={subTextColor} fontSize="8" textAnchor="middle">CLOSET EMBUTIDO</text>
+            {/* Suite Principal (South end): Bed pushed against left wall and centered vertically away from closet */}
+            <g transform={`translate(${X0 + 10}, ${Y0 + 418})`}>
+              <rect x="0" y="0" width="96" height="74" rx="3" fill="#323530" stroke={wallStroke} strokeWidth="1.2" />
+              <rect x="12" y="4" width="32" height="24" rx="2" fill="#585c54" />
+              <rect x="52" y="4" width="32" height="24" rx="2" fill="#585c54" />
+              <text x="48" y="48" fill={subTextColor} fontSize="8" textAnchor="middle">CAMA KING</text>
+            </g>
+            {/* Suite Principal Built-in Closet along South End Wall */}
+            <g transform={`translate(${X0 + 10}, ${Y0 + L_CONT - 34})`}>
+              <rect x="0" y="0" width="98" height="26" rx="1" fill="#2d302a" stroke={dimColor} strokeWidth="1" />
+              <text x="49" y="16" fill={dimColor} fontSize="6.5" fontWeight="600" textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+                CLOSET 2,15 × 0,60 m
+              </text>
             </g>
           </g>
         )}
 
-        {/* Room Labels for Intimate Wing with background clearance */}
-        <g transform={`translate(${X0 + 36}, ${Y0 + 130})`}>
-          <rect x="-6" y="-12" width="156" height="32" fill={bg} opacity="0.94" rx="3" />
-          <text x="0" y="0" fill={textColor} fontSize="12" fontWeight="700">QUARTO 2 / HOME OFFICE</text>
-          <text x="0" y="15" fill={dimColor} fontSize="10" fontFamily="JetBrains Mono, monospace">12,9 m² · SUÍTE HÓSPEDES</text>
+        {/* Room Labels for Intimate Wing with background clearance (positioned away from furniture) */}
+        <g transform={`translate(${X0 + 22}, ${Y0 + 120})`}>
+          <rect x="-6" y="-12" width="104" height="32" fill={bg} opacity="0.94" rx="3" />
+          <text x="0" y="0" fill={textColor} fontSize="11.5" fontWeight="700">SUÍTE 2</text>
+          <text x="0" y="15" fill={dimColor} fontSize="9.5" fontFamily="JetBrains Mono, monospace">14,8 m² · CLOSET</text>
         </g>
-        <g transform={`translate(${X0 + 26}, ${Y0 + 225})`}>
-          <rect x="-6" y="-10" width="80" height="26" fill={bg} opacity="0.94" rx="2" />
-          <text x="0" y="0" fill={textColor} fontSize="10" fontWeight="700">B. SOCIAL</text>
-          <text x="0" y="12" fill={dimColor} fontSize="9" fontFamily="JetBrains Mono, monospace">3,8 m²</text>
+        <g transform={`translate(${X0 + 14}, ${Y0 + 235})`}>
+          <rect x="-4" y="-10" width="84" height="24" fill={bg} opacity="0.94" rx="2" />
+          <text x="0" y="0" fill={textColor} fontSize="9.5" fontWeight="700">WC SUÍTE 2</text>
+          <text x="0" y="11" fill={dimColor} fontSize="8.5" fontFamily="JetBrains Mono, monospace">3,8 m²</text>
         </g>
-        <g transform={`translate(${X0 + 26}, ${Y0 + 280})`}>
-          <rect x="-6" y="-10" width="80" height="26" fill={bg} opacity="0.94" rx="2" />
-          <text x="0" y="0" fill={textColor} fontSize="10" fontWeight="700">B. SUÍTE</text>
-          <text x="0" y="12" fill={dimColor} fontSize="9" fontFamily="JetBrains Mono, monospace">4,2 m²</text>
+        <g transform={`translate(${X0 + 14}, ${Y0 + 305})`}>
+          <rect x="-4" y="-10" width="88" height="24" fill={bg} opacity="0.94" rx="2" />
+          <text x="0" y="0" fill={textColor} fontSize="9.5" fontWeight="700">WC PRINCIPAL</text>
+          <text x="0" y="11" fill={dimColor} fontSize="8.5" fontFamily="JetBrains Mono, monospace">3,8 m²</text>
         </g>
-        <g transform={`translate(${X0 + 36}, ${Y0 + 460})`}>
-          <rect x="-6" y="-12" width="168" height="34" fill={bg} opacity="0.94" rx="3" />
-          <text x="0" y="0" fill={textColor} fontSize="13" fontWeight="700">SUÍTE PRINCIPAL</text>
-          <text x="0" y="16" fill={dimColor} fontSize="11" fontFamily="JetBrains Mono, monospace">17,5 m² · VISTA PARA O DECK</text>
+        <g transform={`translate(${X0 + 124}, ${Y0 + 455})`}>
+          <rect x="-4" y="-12" width="98" height="32" fill={bg} opacity="0.94" rx="3" />
+          <text x="0" y="0" fill={textColor} fontSize="10.5" fontWeight="700">SUÍTE PRINCIPAL</text>
+          <text x="0" y="14" fill={dimColor} fontSize="8.5" fontFamily="JetBrains Mono, monospace">18,6 m² · DECK</text>
         </g>
 
         {/* Container Module Identification Tags (positioned in the clean horizontal channel above North wall) */}
-        <g transform={`translate(${X0 + 10}, ${Y0 - 18})`}>
+        <g transform={`translate(${X0 + 10}, ${Y0 - 16})`}>
           <rect x="-4" y="-9" width="76" height="13" fill={bg} rx="2" opacity="0.95" stroke={dimColor} strokeWidth="0.6" />
           <text fill={dimColor} fontSize="8" fontWeight="600" fontFamily="JetBrains Mono, monospace">
             C01 · 40′ HC
           </text>
         </g>
-        <g transform={`translate(${X0 + W_CONT_SINGLE + 10}, ${Y0 - 18})`}>
+        <g transform={`translate(${X0 + W_CONT_SINGLE + 10}, ${Y0 - 16})`}>
           <rect x="-4" y="-9" width="76" height="13" fill={bg} rx="2" opacity="0.95" stroke={dimColor} strokeWidth="0.6" />
           <text fill={dimColor} fontSize="8" fontWeight="600" fontFamily="JetBrains Mono, monospace">
             C02 · 40′ HC
@@ -1132,7 +1193,7 @@ function FloorPlanSvg({
         <g id="dimension-strings" className="font-mono">
           {/* Helper for drawing architectural dimension lines */}
           {/* Top Overall Horizontal Dimension (17.07 m Total Width) */}
-          <g transform={`translate(0, ${Y0 - 80})`}>
+          <g transform={`translate(0, ${Y0 - 72})`}>
             <line x1={X0} y1="0" x2={X_RIGHT_END} y2="0" stroke={dimColor} strokeWidth="1.4" markerStart="url(#cad-tick)" markerEnd="url(#cad-tick)" />
             <line x1={X0} y1="-12" x2={X0} y2="12" stroke={dimColor} strokeWidth="1" />
             <line x1={X_RIGHT_END} y1="-12" x2={X_RIGHT_END} y2="12" stroke={dimColor} strokeWidth="1" />
@@ -1143,7 +1204,7 @@ function FloorPlanSvg({
           </g>
 
           {/* Top Partial Dimensions: Ala Íntima (4.88 m) & Ala Social (12.19 m) */}
-          <g transform={`translate(0, ${Y0 - 48})`}>
+          <g transform={`translate(0, ${Y0 - 44})`}>
             {/* 4.88 m Left */}
             <line x1={X0} y1="0" x2={X_RIGHT_START} y2="0" stroke={dimColor} strokeWidth="1.2" markerStart="url(#cad-tick)" markerEnd="url(#cad-tick)" />
             <line x1={X0} y1="-8" x2={X0} y2="8" stroke={dimColor} strokeWidth="0.9" />
@@ -1163,7 +1224,7 @@ function FloorPlanSvg({
           </g>
 
           {/* Bottom Front Dimensions (Sul): Ala Íntima (4.88 m) & Deck Suspenso (12.19 m) */}
-          <g transform={`translate(0, ${Y0 + L_CONT + 35})`}>
+          <g transform={`translate(0, ${Y0 + L_CONT + 30})`}>
             {/* 4.88 m Ala Íntima Frontal */}
             <line x1={X0} y1="0" x2={X_RIGHT_START} y2="0" stroke={dimColor} strokeWidth="1.2" markerStart="url(#cad-tick)" markerEnd="url(#cad-tick)" />
             <line x1={X0} y1="-10" x2={X0} y2="10" stroke={dimColor} strokeWidth="1" />
@@ -1340,11 +1401,11 @@ function ElevationSouthSvg({
   const W_DECK = 580; // 12.19 m Deck Suspenso
   const X_END = X_DECK + W_DECK; // 1030
 
-  const Y_ROOF_TOP = 180;
-  const Y_ROOF_EAVES = 235;
-  const Y_CONT_TOP = 310;
-  const Y_FLOOR = 565;
-  const Y_BASE_ZERO = 730;
+  const Y_ROOF_TOP = 155;
+  const Y_ROOF_EAVES = 210;
+  const Y_CONT_TOP = 285;
+  const Y_FLOOR = 540;
+  const Y_BASE_ZERO = 685;
 
   return (
     <svg
@@ -1379,9 +1440,9 @@ function ElevationSouthSvg({
             { label: 'E', x: X_END },
           ].map((col) => (
             <g key={col.label}>
-              <line x1={col.x} y1="80" x2={col.x} y2="840" stroke={gridColor} strokeWidth="0.8" strokeDasharray="8 4 2 4" opacity="0.5" />
-              <circle cx={col.x} cy="75" r="12" fill={bg} stroke={gridColor} strokeWidth="1.4" />
-              <text x={col.x} y="79" fill={textColor} fontSize="11" fontWeight="600" fontFamily="JetBrains Mono, monospace" textAnchor="middle">
+              <line x1={col.x} y1="75" x2={col.x} y2="735" stroke={gridColor} strokeWidth="0.8" strokeDasharray="8 4 2 4" opacity="0.5" />
+              <circle cx={col.x} cy="70" r="12" fill={bg} stroke={gridColor} strokeWidth="1.4" />
+              <text x={col.x} y="74" fill={textColor} fontSize="11" fontWeight="600" fontFamily="JetBrains Mono, monospace" textAnchor="middle">
                 {col.label}
               </text>
             </g>
@@ -1391,34 +1452,34 @@ function ElevationSouthSvg({
 
       {/* Natural Sloping Hillside Line (Encosta em declive 18.5°) */}
       <path
-        d={`M 100 640 Q 250 670, 480 720 T 800 780 T 1150 840 L 1150 880 L 100 880 Z`}
+        d={`M 100 595 Q 250 618, 480 648 T 800 682 T 1150 715 L 1150 735 L 100 735 Z`}
         fill={isPaperLight ? '#ded8cc' : '#1c1e19'}
         opacity="0.7"
       />
       <path
-        d={`M 80 635 Q 250 665, 480 715 T 800 775 T 1180 835`}
+        d={`M 80 590 Q 250 613, 480 643 T 800 677 T 1180 710`}
         fill="none"
         stroke={terrainColor}
         strokeWidth="3.5"
       />
-      <text x="140" y="625" fill={terrainColor} fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+      <text x="195" y="582" fill={terrainColor} fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
         PERFIL DO TERRENO NATURAL (DECLIVE 18,5°)
       </text>
 
       {/* Concrete Pilotis & Steel Column Foundations into Hillside */}
       <g id="pilotis-south">
         {/* Under Left Wing */}
-        <rect x={X0 + 20} y="565" width="22" height="110" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
-        <rect x={X0 + W_LEFT - 40} y="565" width="22" height="150" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
+        <rect x={X0 + 20} y={Y_FLOOR} width="22" height="90" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
+        <rect x={X0 + W_LEFT - 40} y={Y_FLOOR} width="22" height="115" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
         {/* Under Deck Front */}
         {[X_DECK + 30, X_DECK + 190, X_DECK + 370, X_END - 30].map((px, i) => {
-          const footingY = 720 + i * 36;
+          const footingY = 645 + i * 18;
           return (
             <g key={`col-s-${i}`}>
               {/* Galvanized Steel Tubular Column */}
-              <rect x={px - 8} y="565" width="16" height={footingY - 565} fill="#727774" stroke={wallStroke} strokeWidth="1" />
+              <rect x={px - 8} y={Y_FLOOR} width="16" height={footingY - Y_FLOOR} fill="#727774" stroke={wallStroke} strokeWidth="1" />
               {/* Massive Concrete Footing Block anchored into rock */}
-              <rect x={px - 18} y={footingY} width="36" height="42" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
+              <rect x={px - 18} y={footingY} width="36" height="34" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
             </g>
           );
         })}
@@ -1598,12 +1659,13 @@ function ElevationSouthSvg({
             { label: 'N.P.T. RESIDÊNCIA / DECK', val: '+1.95 m', y: Y_FLOOR },
             { label: 'PATAMAR ESCADA', val: '+0.95 m', y: Y_FLOOR + 85 },
             { label: 'NÍVEL REFERÊNCIA TERRENO', val: '±0.00 m', y: Y_BASE_ZERO },
-            { label: 'BASE PILOTIS VALE', val: '-1.40 m', y: 840 },
+            { label: 'BASE PILOTIS VALE', val: '-1.40 m', y: 730 },
           ].map((lev) => (
-            <g key={lev.label} transform={`translate(${X0 - 75}, ${lev.y})`}>
-              <line x1="-30" y1="0" x2="60" y2="0" stroke={levelColor} strokeWidth="1" strokeDasharray="3 2" opacity="0.6" />
+            <g key={lev.label} transform={`translate(${X0 - 60}, ${lev.y})`}>
+              <line x1="-25" y1="0" x2="50" y2="0" stroke={levelColor} strokeWidth="1" strokeDasharray="3 2" opacity="0.6" />
               <polygon points="0,0 -8,-7 8,-7" fill={levelColor} />
-              <text x="-12" y="-3" fill={levelColor} fontSize="11" fontWeight="700" textAnchor="end">
+              <rect x="-126" y="-13" width="118" height="26" fill={bg} rx="2" opacity="0.94" />
+              <text x="-12" y="-2" fill={levelColor} fontSize="11" fontWeight="700" textAnchor="end">
                 {lev.val}
               </text>
               <text x="-12" y="10" fill={subTextColor} fontSize="8" textAnchor="end">
@@ -1614,32 +1676,35 @@ function ElevationSouthSvg({
         </g>
       )}
 
-      {/* Horizontal Dimension Strings */}
+      {/* Horizontal Dimension Strings (clear of bottom Title Block y=785) */}
       {showDimensions && (
         <g id="south-dims" className="font-mono">
-          {/* Total Width 17.07 m */}
-          <g transform="translate(0, 875)">
-            <line x1={X0} y1="0" x2={X_END} y2="0" stroke={dimColor} strokeWidth="1.4" markerStart="url(#cad-tick-s)" markerEnd="url(#cad-tick-s)" />
-            <line x1={X0} y1="-10" x2={X0} y2="10" stroke={dimColor} strokeWidth="1" />
-            <line x1={X_END} y1="-10" x2={X_END} y2="10" stroke={dimColor} strokeWidth="1" />
-            <rect x={(X0 + X_END) * 0.5 - 45} y="-10" width="90" height="18" fill={bg} rx="2" />
-            <text x={(X0 + X_END) * 0.5} y="4" fill={dimColor} fontSize="13" fontWeight="700" textAnchor="middle">
-              17,07 m (TOTAL)
-            </text>
-          </g>
-
           {/* Partial Dimensions: 4.88 m Ala Íntima & 12.19 m Deck */}
-          <g transform="translate(0, 850)">
+          <g transform="translate(0, 748)">
             <line x1={X0} y1="0" x2={X_DECK} y2="0" stroke={dimColor} strokeWidth="1.2" markerStart="url(#cad-tick-s)" markerEnd="url(#cad-tick-s)" />
+            <line x1={X0} y1="-8" x2={X0} y2="8" stroke={dimColor} strokeWidth="0.9" />
+            <line x1={X_DECK} y1="-8" x2={X_DECK} y2="8" stroke={dimColor} strokeWidth="0.9" />
             <rect x={(X0 + X_DECK) * 0.5 - 28} y="-9" width="56" height="16" fill={bg} rx="2" />
             <text x={(X0 + X_DECK) * 0.5} y="3" fill={dimColor} fontSize="11" fontWeight="600" textAnchor="middle">
               4,88 m
             </text>
 
             <line x1={X_DECK} y1="0" x2={X_END} y2="0" stroke={dimColor} strokeWidth="1.4" markerStart="url(#cad-tick-s)" markerEnd="url(#cad-tick-s)" />
+            <line x1={X_END} y1="-8" x2={X_END} y2="8" stroke={dimColor} strokeWidth="0.9" />
             <rect x={(X_DECK + X_END) * 0.5 - 42} y="-9" width="84" height="16" fill={bg} rx="2" />
             <text x={(X_DECK + X_END) * 0.5} y="3" fill={dimColor} fontSize="12" fontWeight="700" textAnchor="middle">
               12,19 m (DECK)
+            </text>
+          </g>
+
+          {/* Total Width 17.07 m */}
+          <g transform="translate(0, 774)">
+            <line x1={X0} y1="0" x2={X_END} y2="0" stroke={dimColor} strokeWidth="1.4" markerStart="url(#cad-tick-s)" markerEnd="url(#cad-tick-s)" />
+            <line x1={X0} y1="-10" x2={X0} y2="10" stroke={dimColor} strokeWidth="1" />
+            <line x1={X_END} y1="-10" x2={X_END} y2="10" stroke={dimColor} strokeWidth="1" />
+            <rect x={(X0 + X_END) * 0.5 - 45} y="-10" width="90" height="18" fill={bg} rx="2" />
+            <text x={(X0 + X_END) * 0.5} y="4" fill={dimColor} fontSize="13" fontWeight="700" textAnchor="middle">
+              17,07 m (TOTAL)
             </text>
           </g>
 
@@ -1724,10 +1789,10 @@ function ElevationEastSvg({
   const W_DECK = 390; // 7.34 m
   const X_END = X0 + W_SOCIAL + W_DECK; // 910
 
-  const Y_ROOF_TOP = 195;
-  const Y_ROOF_EAVES = 240;
-  const Y_CONT_TOP = 310;
-  const Y_FLOOR = 565;
+  const Y_ROOF_TOP = 165;
+  const Y_ROOF_EAVES = 210;
+  const Y_CONT_TOP = 285;
+  const Y_FLOOR = 540;
 
   return (
     <svg width="1380" height="940" viewBox="0 0 1380 940" xmlns="http://www.w3.org/2000/svg" className="font-sans" style={{ background: bg }}>
@@ -1740,23 +1805,23 @@ function ElevationEastSvg({
 
       {/* Steep Downhill Slope in East Profile */}
       <path
-        d={`M 140 680 Q 400 730, 700 790 T 1100 840 L 1100 880 L 140 880 Z`}
+        d={`M 140 605 Q 400 635, 700 675 T 1100 715 L 1100 735 L 140 735 Z`}
         fill={isPaperLight ? '#ded8cc' : '#1c1e19'}
         opacity="0.7"
       />
-      <path d={`M 120 675 Q 400 725, 700 785 T 1120 835`} fill="none" stroke={terrainColor} strokeWidth="3.5" />
-      <text x="180" y="665" fill={terrainColor} fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+      <path d={`M 120 600 Q 400 630, 700 670 T 1120 710`} fill="none" stroke={terrainColor} strokeWidth="3.5" />
+      <text x="180" y="590" fill={terrainColor} fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
         TERRENO ROCHOSO EM DECLIVE ACENTUADO (PONTO MAIS ÍNGREME)
       </text>
 
       {/* Long Concrete & Steel Pilotis (vencendo 3,5m de desnível) */}
       <g id="east-pilotis">
         {[X0 + 30, X0 + W_SOCIAL - 30, X0 + W_SOCIAL + 180, X_END - 20].map((px, i) => {
-          const footingY = 700 + i * 35;
+          const footingY = 625 + i * 20;
           return (
             <g key={`ep-${i}`}>
               <rect x={px - 9} y={Y_FLOOR} width="18" height={footingY - Y_FLOOR} fill="#727774" stroke={wallStroke} strokeWidth="1" />
-              <rect x={px - 20} y={footingY} width="40" height="48" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
+              <rect x={px - 20} y={footingY} width="40" height="36" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
             </g>
           );
         })}
@@ -1791,11 +1856,11 @@ function ElevationEastSvg({
         strokeWidth="1.5"
       />
 
-      {/* Dimensions with protective background rects */}
+      {/* Dimensions with protective background rects (clear of Title Block y=785) */}
       {showDimensions && (
         <g id="east-dims" className="font-mono">
           {/* Partial Dimensions: 4.88 m & 7.34 m */}
-          <g transform="translate(0, 850)">
+          <g transform="translate(0, 748)">
             <line x1={X0} y1="0" x2={X0 + W_SOCIAL} y2="0" stroke={dimColor} strokeWidth="1.2" markerStart="url(#cad-tick-e)" markerEnd="url(#cad-tick-e)" />
             <line x1={X0} y1="-8" x2={X0} y2="8" stroke={dimColor} strokeWidth="0.9" />
             <line x1={X0 + W_SOCIAL} y1="-8" x2={X0 + W_SOCIAL} y2="8" stroke={dimColor} strokeWidth="0.9" />
@@ -1813,7 +1878,7 @@ function ElevationEastSvg({
           </g>
 
           {/* Overall 12.22 m Total */}
-          <g transform="translate(0, 875)">
+          <g transform="translate(0, 774)">
             <line x1={X0} y1="0" x2={X_END} y2="0" stroke={dimColor} strokeWidth="1.4" markerStart="url(#cad-tick-e)" markerEnd="url(#cad-tick-e)" />
             <line x1={X0} y1="-10" x2={X0} y2="10" stroke={dimColor} strokeWidth="1" />
             <line x1={X_END} y1="-10" x2={X_END} y2="10" stroke={dimColor} strokeWidth="1" />
@@ -1892,9 +1957,9 @@ function ElevationWestSvg({
   const L_WING = 680; // 12.19 m (40 pés)
   const X_END = X0 + L_WING;
 
-  const Y_ROOF_TOP = 205;
-  const Y_CONT_TOP = 310;
-  const Y_FLOOR = 565;
+  const Y_ROOF_TOP = 185;
+  const Y_CONT_TOP = 290;
+  const Y_FLOOR = 545;
 
   return (
     <svg width="1380" height="940" viewBox="0 0 1380 940" xmlns="http://www.w3.org/2000/svg" className="font-sans" style={{ background: bg }}>
@@ -1906,29 +1971,23 @@ function ElevationWestSvg({
       <rect x="24" y="24" width="1332" height="892" fill="none" stroke={isPaperLight ? '#b8b4a6' : '#282b27'} strokeWidth="1.5" />
 
       {/* Gentle Uphill Crest Terrain Profile */}
-      <path d={`M 120 620 Q 500 640, 950 670 L 950 880 L 120 880 Z`} fill={isPaperLight ? '#ded8cc' : '#1c1e19'} opacity="0.7" />
-      <path d={`M 100 615 Q 500 635, 980 665`} fill="none" stroke={terrainColor} strokeWidth="3.5" />
-      <text x="140" y="605" fill={terrainColor} fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+      <path d={`M 120 595 Q 500 615, 950 645 L 950 730 L 120 730 Z`} fill={isPaperLight ? '#ded8cc' : '#1c1e19'} opacity="0.7" />
+      <path d={`M 100 590 Q 500 610, 980 640`} fill="none" stroke={terrainColor} strokeWidth="3.5" />
+      <text x="140" y="580" fill={terrainColor} fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
         CRISTA DA ENCOSTA (SAPATAS CURTAS APOIADAS DIRETAMENTE NA ROCHA)
       </text>
 
       {/* Concrete Pad Footings directly on bedrock */}
       {[X0 + 30, X0 + 240, X0 + 450, X_END - 30].map((px, i) => (
-        <rect key={i} x={px - 18} y={Y_FLOOR} width="36" height="75" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
+        <rect key={i} x={px - 18} y={Y_FLOOR} width="36" height="70" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
       ))}
 
       {/* Full 12.19m 40ft High Cube Container Elevation */}
       <rect x={X0} y={Y_CONT_TOP} width={L_WING} height={Y_FLOOR - Y_CONT_TOP} fill={wallFill} stroke={wallStroke} strokeWidth="2" />
 
-      {/* Window Openings along Bedroom and Bathrooms */}
-      <rect x={X0 + 120} y={Y_CONT_TOP + 40} width="85" height="95" fill={glassColor} opacity="0.5" stroke={wallStroke} strokeWidth="1.2" />
-      <text x={X0 + 162} y={Y_CONT_TOP + 95} fill={textColor} fontSize="9" textAnchor="middle">QUARTO 2</text>
-
-      <rect x={X0 + 270} y={Y_CONT_TOP + 25} width="60" height="40" fill={glassColor} opacity="0.5" stroke={wallStroke} strokeWidth="1.2" />
-      <text x={X0 + 300} y={Y_CONT_TOP + 50} fill={textColor} fontSize="8" textAnchor="middle">BANHO</text>
-
-      <rect x={X0 + 440} y={Y_CONT_TOP + 40} width="110" height="110" fill={glassColor} opacity="0.5" stroke={wallStroke} strokeWidth="1.2" />
-      <text x={X0 + 495} y={Y_CONT_TOP + 102} fill={textColor} fontSize="9" textAnchor="middle">SUÍTE MASTER</text>
+      {/* Window Opening for Suite 2 along West Wall (Suite Principal wall is blank) */}
+      <rect x={X0 + 75} y={Y_CONT_TOP + 40} width="85" height="95" fill={glassColor} opacity="0.5" stroke={wallStroke} strokeWidth="1.2" />
+      <text x={X0 + 117} y={Y_CONT_TOP + 92} fill={textColor} fontSize="9" fontWeight="600" textAnchor="middle">SUÍTE 2</text>
 
       {/* Solar Panel Array on Roof Pitch */}
       <g transform={`translate(${X0 + 180}, ${Y_ROOF_TOP - 16})`}>
@@ -1936,10 +1995,10 @@ function ElevationWestSvg({
         <text x="160" y="12" fill="#6baad4" fontSize="9" fontWeight="600" textAnchor="middle">PAINÉIS SOLARES FOTOVOLTAICOS</text>
       </g>
 
-      {/* Dimension Line with clean background box */}
+      {/* Dimension Line with clean background box (clear of Title Block y=785) */}
       {showDimensions && (
         <g id="west-dims" className="font-mono">
-          <g transform="translate(0, 850)">
+          <g transform="translate(0, 762)">
             <line x1={X0} y1="0" x2={X_END} y2="0" stroke={dimColor} strokeWidth="1.4" markerStart="url(#cad-tick-w)" markerEnd="url(#cad-tick-w)" />
             <line x1={X0} y1="-10" x2={X0} y2="10" stroke={dimColor} strokeWidth="1" />
             <line x1={X_END} y1="-10" x2={X_END} y2="10" stroke={dimColor} strokeWidth="1" />
@@ -2016,9 +2075,9 @@ function ElevationNorthSvg({
   const W_INTIMA = 230; // 4.88 m (Ala Íntima)
   const X_END = X0 + W_SOCIAL + W_INTIMA;
 
-  const Y_ROOF_TOP = 195;
-  const Y_CONT_TOP = 310;
-  const Y_FLOOR = 565;
+  const Y_ROOF_TOP = 175;
+  const Y_CONT_TOP = 290;
+  const Y_FLOOR = 545;
 
   return (
     <svg width="1380" height="940" viewBox="0 0 1380 940" xmlns="http://www.w3.org/2000/svg" className="font-sans" style={{ background: bg }}>
@@ -2030,15 +2089,15 @@ function ElevationNorthSvg({
       <rect x="24" y="24" width="1332" height="892" fill="none" stroke={isPaperLight ? '#b8b4a6' : '#282b27'} strokeWidth="1.5" />
 
       {/* Terrain Contour behind house */}
-      <path d={`M 120 630 Q 500 660, 1100 700 L 1100 880 L 120 880 Z`} fill={isPaperLight ? '#ded8cc' : '#1c1e19'} opacity="0.7" />
-      <path d={`M 100 625 Q 500 655, 1120 695`} fill="none" stroke={terrainColor} strokeWidth="3.5" />
-      <text x="140" y="615" fill={terrainColor} fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+      <path d={`M 120 605 Q 500 630, 1100 665 L 1100 730 L 120 730 Z`} fill={isPaperLight ? '#ded8cc' : '#1c1e19'} opacity="0.7" />
+      <path d={`M 100 600 Q 500 625, 1120 660`} fill="none" stroke={terrainColor} strokeWidth="3.5" />
+      <text x="140" y="590" fill={terrainColor} fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
         TERRENO NATURAL POSTERIOR VOLTADO À MATA
       </text>
 
       {/* Foundations */}
       {[X0 + 30, X0 + 280, X0 + 550, X_END - 30].map((px, i) => (
-        <rect key={i} x={px - 18} y={Y_FLOOR} width="36" height="85" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
+        <rect key={i} x={px - 18} y={Y_FLOOR} width="36" height="80" fill={concreteColor} stroke={wallStroke} strokeWidth="1.2" />
       ))}
 
       {/* Rear Container Walls */}
@@ -2069,10 +2128,10 @@ function ElevationNorthSvg({
         strokeWidth="1.5"
       />
 
-      {/* Dimensions with protective background rects */}
+      {/* Dimensions with protective background rects (clear of Title Block y=785) */}
       {showDimensions && (
         <g id="north-dims" className="font-mono">
-          <g transform="translate(0, 850)">
+          <g transform="translate(0, 748)">
             <line x1={X0} y1="0" x2={X0 + W_SOCIAL} y2="0" stroke={dimColor} strokeWidth="1.2" markerStart="url(#cad-tick-n)" markerEnd="url(#cad-tick-n)" />
             <line x1={X0} y1="-8" x2={X0} y2="8" stroke={dimColor} strokeWidth="0.9" />
             <line x1={X0 + W_SOCIAL} y1="-8" x2={X0 + W_SOCIAL} y2="8" stroke={dimColor} strokeWidth="0.9" />
@@ -2090,7 +2149,7 @@ function ElevationNorthSvg({
           </g>
 
           {/* Overall 17.07 m Total North */}
-          <g transform="translate(0, 875)">
+          <g transform="translate(0, 774)">
             <line x1={X0} y1="0" x2={X_END} y2="0" stroke={dimColor} strokeWidth="1.4" markerStart="url(#cad-tick-n)" markerEnd="url(#cad-tick-n)" />
             <line x1={X0} y1="-10" x2={X0} y2="10" stroke={dimColor} strokeWidth="1" />
             <line x1={X_END} y1="-10" x2={X_END} y2="10" stroke={dimColor} strokeWidth="1" />

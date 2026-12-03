@@ -1,5 +1,6 @@
 import {
   CONTAINER_FINISHES,
+  DrawingSheetId,
   MATERIAL_SCHEDULE,
   MaterialConfig,
   PILOTI_MATERIALS,
@@ -11,7 +12,7 @@ interface ArchitecturalDossierProps {
   materials: MaterialConfig;
   onChangeMaterials: (next: MaterialConfig) => void;
   onJumpToViewport: () => void;
-  onJumpToDrawings?: (sheetId?: string) => void;
+  onJumpToDrawings?: (sheetId?: DrawingSheetId) => void;
 }
 
 export function ArchitecturalDossier({
@@ -121,7 +122,7 @@ export function ArchitecturalDossier({
                 Planta Baixa Geral Cotada
               </h3>
               <p className="text-xs text-[#a09d95] leading-relaxed">
-                Distribuição dos 4 módulos de 40′ HC: Ala íntima (Suíte Master 17,5 m², Quarto 2 12,9 m², 2 Banhos), Ala social acoplada de 4,88 m (Sala 31,3 m², Cozinha/Ilha 23,9 m²) e Deck suspenso de 89,5 m² com cotas parciais e totais (17,07 × 12,19 m).
+                Distribuição dos 4 módulos de 40′ HC: Ala íntima (Suíte Principal 18,6 m² e Suíte 2 14,8 m² com WCs privativos e closets embutidos), Ala social acoplada de 4,88 m (Sala 31,3 m², Cozinha/Ilha 23,9 m²) e Deck suspenso de 89,5 m² com cotas parciais e totais (17,07 × 12,19 m).
               </p>
             </div>
             {onJumpToDrawings && (

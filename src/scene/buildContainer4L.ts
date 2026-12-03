@@ -1143,40 +1143,26 @@ export function buildContainer4L(
   c1RearWall.position.set(leftCenterX, Y_UPPER_FLOOR + CONTAINER_H * 0.5, -6.34);
   c1RearWall.castShadow = true;
 
-  // Front (+Z) end of Left Wing (z = +5.79): outer half corrugated + inner cargo doors
-  const c1FrontLeftWall = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(CONTAINER_W, CONTAINER_H, 0.12)),
-    containerSteel
-  );
-  c1FrontLeftWall.position.set(-7.66, Y_UPPER_FLOOR + CONTAINER_H * 0.5, 5.73);
-  c1FrontLeftWall.castShadow = true;
-  c1FrontLeftWall.receiveShadow = true;
+  // Front (+Z) end (topo) of Left Wing (z = +5.73): two pairs of preserved original cargo double doors
+  const c1FrontDoors = buildCargoDoors(upperContainers, CONTAINER_W, CONTAINER_H);
+  c1FrontDoors.position.set(-7.66, Y_UPPER_FLOOR, 5.73);
 
-  // Cargo Double Doors on the +X face at the front of Left Wing (x = -4.0, z = +3.35 to +5.79)
-  const c1Doors = buildCargoDoors(upperContainers, CONTAINER_W, CONTAINER_H);
-  c1Doors.rotation.y = Math.PI / 2;
-  c1Doors.position.set(-4.0, Y_UPPER_FLOOR, 4.57);
+  const c2FrontDoors = buildCargoDoors(upperContainers, CONTAINER_W, CONTAINER_H);
+  c2FrontDoors.position.set(-5.22, Y_UPPER_FLOOR, 5.73);
 
-  // Cargo Double Doors also on front +Z end of Container #2 (x = -6.44 to -4.0, z = +5.79)
-  const c2FrontWall = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(CONTAINER_W, CONTAINER_H, 0.12)),
-    containerSteel
-  );
-  c2FrontWall.position.set(-5.22, Y_UPPER_FLOOR + CONTAINER_H * 0.5, 5.73);
-  c2FrontWall.castShadow = true;
-
-  upperContainers.add(c1OuterLeft, c1RearWall, c1FrontLeftWall, c2FrontWall);
+  upperContainers.add(c1OuterLeft, c1RearWall);
 
   // --- Container #3 (Sala de Estar Front Half): x = -4.00 to +8.19, z = -3.96 to -1.52 ---
   const c3CenterZ = -2.74;
 
-  const c3RightEnd = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(0.12, CONTAINER_H, CONTAINER_W)),
-    containerSteel
-  );
-  c3RightEnd.position.set(8.13, Y_UPPER_FLOOR + CONTAINER_H * 0.5, c3CenterZ);
-  c3RightEnd.castShadow = true;
-  c3RightEnd.receiveShadow = true;
+  // Right end (topo) of Right Wing (x = +8.13): two pairs of container cargo double doors for Container #3 and #4
+  const c3RightDoors = buildCargoDoors(upperContainers, CONTAINER_W, CONTAINER_H);
+  c3RightDoors.rotation.y = Math.PI / 2;
+  c3RightDoors.position.set(8.13, Y_UPPER_FLOOR, -2.74);
+
+  const c4RightDoors = buildCargoDoors(upperContainers, CONTAINER_W, CONTAINER_H);
+  c4RightDoors.rotation.y = Math.PI / 2;
+  c4RightDoors.position.set(8.13, Y_UPPER_FLOOR, -5.18);
 
   const c3RightSolidFront = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(4.89, CONTAINER_H, 0.12)),
@@ -1186,7 +1172,7 @@ export function buildContainer4L(
   c3RightSolidFront.castShadow = true;
   c3RightSolidFront.receiveShadow = true;
 
-  upperContainers.add(c3RightEnd, c3RightSolidFront);
+  upperContainers.add(c3RightSolidFront);
 
   // Floor & Top Steel Chassis Plates (Containers #1, #2, #3)
   const leftFloor = new THREE.Mesh(
@@ -1242,7 +1228,8 @@ export function buildContainer4L(
     rightTopPlate
   );
 
-  // Left Wing +X Courtyard Facade (x = -4.0, from z = +3.35 back to z = -1.52):
+  // Left Wing +X Courtyard Facade (x = -4.0, full glazing from z = +5.65 back to z = -1.52):
+  addWindowBayToGroup(upperContainers, -4.0, 4.5, 2.3, bayH, Math.PI / 2, 2, false);
   addWindowBayToGroup(upperContainers, -4.0, 2.25, 2.2, bayH, Math.PI / 2, 2, false);
   addWindowBayToGroup(upperContainers, -4.0, 0.6, 1.1, bayH, Math.PI / 2, 1, true);
   addWindowBayToGroup(upperContainers, -4.0, -0.73, 1.56, bayH, Math.PI / 2, 2, false);
