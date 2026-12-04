@@ -725,57 +725,57 @@ export function buildContainer4L(
   couplingBeam.position.set(c4CenterX, Y_UPPER_FLOOR + CONTAINER_H - 0.22, -3.96);
   couplingBeam.castShadow = true;
 
-  // Kitchen Cabinetry, Countertop & Island inside Container #4 (visible through Sala glass!)
+  // Kitchen L-Counter flush to West & North walls (stopping before J01 rear window at x = +0.2)
   const kitchenCounter = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(5.6, 0.9, 0.72)),
+    trackGeo(new THREE.BoxGeometry(2.52, 0.9, 0.65)),
     kitchenCabinetMat
   );
-  kitchenCounter.position.set(2.2, Y_UPPER_FLOOR + 0.62, -5.92);
+  kitchenCounter.position.set(-2.68, Y_UPPER_FLOOR + 0.62, -5.98);
   kitchenCounter.castShadow = true;
   kitchenCounter.receiveShadow = true;
 
   const kitchenCounterTop = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(5.65, 0.06, 0.76)),
+    trackGeo(new THREE.BoxGeometry(2.56, 0.06, 0.69)),
     counterStoneMat
   );
-  kitchenCounterTop.position.set(2.2, Y_UPPER_FLOOR + 1.09, -5.92);
+  kitchenCounterTop.position.set(-2.68, Y_UPPER_FLOOR + 1.09, -5.98);
 
+  const kitchenCounterSide = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.65, 0.9, 3.35)),
+    kitchenCabinetMat
+  );
+  kitchenCounterSide.position.set(-3.62, Y_UPPER_FLOOR + 0.62, -4.62);
+  kitchenCounterSide.castShadow = true;
+  kitchenCounterSide.receiveShadow = true;
+
+  const kitchenCounterSideTop = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.69, 0.06, 3.39)),
+    counterStoneMat
+  );
+  kitchenCounterSideTop.position.set(-3.62, Y_UPPER_FLOOR + 1.09, -4.62);
+
+  // Gourmet Island spaced cleanly away from the L-counter
   const kitchenIsland = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(3.4, 0.9, 1.05)),
     kitchenCabinetMat
   );
-  kitchenIsland.position.set(2.2, Y_UPPER_FLOOR + 0.62, -4.35);
+  kitchenIsland.position.set(-0.2, Y_UPPER_FLOOR + 0.62, -4.35);
   kitchenIsland.castShadow = true;
 
   const kitchenIslandTop = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(3.5, 0.06, 1.12)),
     counterStoneMat
   );
-  kitchenIslandTop.position.set(2.2, Y_UPPER_FLOOR + 1.09, -4.35);
-
-  // Tall pantry / fridge block on right kitchen wall
-  const pantryBlock = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(1.4, 2.2, 0.75)),
-    kitchenCabinetMat
-  );
-  pantryBlock.position.set(5.8, Y_UPPER_FLOOR + 1.28, -5.9);
-
-  // Dining table & chairs on left side of coupled Kitchen/Dining container
-  const diningTable = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(2.2, 0.07, 1.05)),
-    hardwoodMat
-  );
-  diningTable.position.set(-1.9, Y_UPPER_FLOOR + 0.92, -4.9);
-  diningTable.castShadow = true;
+  kitchenIslandTop.position.set(-0.2, Y_UPPER_FLOOR + 1.09, -4.35);
 
   const kitchenLamp = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(2.8, 0.06, 0.18)),
     warmLampMat
   );
-  kitchenLamp.position.set(2.2, Y_UPPER_FLOOR + CONTAINER_H - 0.28, -4.85);
+  kitchenLamp.position.set(-0.2, Y_UPPER_FLOOR + CONTAINER_H - 0.28, -4.35);
 
   const ptKitchen = new THREE.PointLight(0xffb969, 3.6, 9.5, 1.5);
-  ptKitchen.position.set(2.2, Y_UPPER_FLOOR + 2.25, -4.85);
+  ptKitchen.position.set(-0.2, Y_UPPER_FLOOR + 2.25, -4.35);
 
   lowerContainer.add(
     c4Floor,
@@ -783,14 +783,13 @@ export function buildContainer4L(
     c4TopPlate,
     c4RearLeftSolid,
     c4RearRightSolid,
-    c4RightEnd,
     couplingBeam,
     kitchenCounter,
     kitchenCounterTop,
+    kitchenCounterSide,
+    kitchenCounterSideTop,
     kitchenIsland,
     kitchenIslandTop,
-    pantryBlock,
-    diningTable,
     kitchenLamp,
     ptKitchen
   );
@@ -1264,23 +1263,33 @@ export function buildContainer4L(
   );
   mattress.position.set(-6.2, Y_UPPER_FLOOR + 0.65, 3.0);
 
-  // Living Room Sectional Sofa & Coffee Table (wide 4.88m Sala + Cozinha open space!)
+  // Living Room L-Shaped Sofa flush against South & East walls + Coffee Table centered inside L
   const sofaBase = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(3.2, 0.42, 1.0)),
+    trackGeo(new THREE.BoxGeometry(3.6, 0.42, 0.92)),
     fabricLinenMat
   );
-  sofaBase.position.set(1.2, Y_UPPER_FLOOR + 0.4, -2.55);
+  sofaBase.position.set(6.2, Y_UPPER_FLOOR + 0.4, -2.08);
+  const sofaChaise = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.92, 0.42, 2.15)),
+    fabricLinenMat
+  );
+  sofaChaise.position.set(7.58, Y_UPPER_FLOOR + 0.4, -2.7);
   const sofaBack = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(3.2, 0.45, 0.22)),
+    trackGeo(new THREE.BoxGeometry(3.6, 0.45, 0.2)),
     fabricLinenMat
   );
-  sofaBack.position.set(1.2, Y_UPPER_FLOOR + 0.72, -2.12);
+  sofaBack.position.set(6.2, Y_UPPER_FLOOR + 0.72, -1.72);
+  const sofaBackEast = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.2, 0.45, 2.15)),
+    fabricLinenMat
+  );
+  sofaBackEast.position.set(7.94, Y_UPPER_FLOOR + 0.72, -2.7);
 
   const livingTable = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(1.3, 0.07, 0.75)),
+    trackGeo(new THREE.BoxGeometry(1.5, 0.07, 0.75)),
     hardwoodMat
   );
-  livingTable.position.set(1.2, Y_UPPER_FLOOR + 0.52, -3.45);
+  livingTable.position.set(5.75, Y_UPPER_FLOOR + 0.52, -3.12);
 
   const artFrame = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(1.15, 0.85, 0.04)),
@@ -1309,14 +1318,14 @@ export function buildContainer4L(
     trackGeo(new THREE.BoxGeometry(2.8, 0.06, 0.22)),
     warmLampMat
   );
-  livingLamp.position.set(1.2, Y_UPPER_FLOOR + CONTAINER_H - 0.28, -2.7);
+  livingLamp.position.set(5.6, Y_UPPER_FLOOR + CONTAINER_H - 0.28, -2.7);
 
   const ptBed = new THREE.PointLight(0xffb969, 3.2, 7.5, 1.6);
   ptBed.position.set(-5.8, Y_UPPER_FLOOR + 2.2, 3.0);
   const ptHall = new THREE.PointLight(0xffb969, 3.0, 8.0, 1.6);
   ptHall.position.set(-5.6, Y_UPPER_FLOOR + 2.2, -0.3);
   const ptLiving = new THREE.PointLight(0xffb969, 4.0, 10.0, 1.5);
-  ptLiving.position.set(1.2, Y_UPPER_FLOOR + 2.2, -2.7);
+  ptLiving.position.set(5.6, Y_UPPER_FLOOR + 2.2, -2.7);
   interiorLights.push(ptBed, ptHall, ptLiving);
 
   upperContainers.add(
@@ -1325,7 +1334,9 @@ export function buildContainer4L(
     bedFrame,
     mattress,
     sofaBase,
+    sofaChaise,
     sofaBack,
+    sofaBackEast,
     livingTable,
     artFrame,
     artCanvas,

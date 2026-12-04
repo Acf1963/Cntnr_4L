@@ -845,7 +845,7 @@ function FloorPlanSvg({
           <rect x={X_RIGHT_END - 6} y={Y0 + W_CONT_SINGLE - 5} width="10" height="10" fill={wallThick} />
           <rect x={X_RIGHT_END - 6} y={Y0 + D_RIGHT - 6} width="10" height="10" fill={wallThick} />
           <g transform={`translate(${X_RIGHT_END + 24}, ${Y0 + D_RIGHT * 0.5})`}>
-            <rect x="-72" y="-52" width="14" height="104" fill={bg} rx="2" opacity="0.94" />
+            <rect x="-7" y="-52" width="14" height="104" fill={bg} rx="2" opacity="0.94" />
             <text
               x="0"
               y="0"
@@ -880,58 +880,77 @@ function FloorPlanSvg({
           </text>
         </g>
 
-        {/* Furniture Layout: Cozinha em L com Ilha e Sala de Estar à direita */}
+        {/* Furniture Layout: Cozinha em L alinhada às paredes sem cobrir J01, Ilha afastada e Sala encostada às paredes */}
         {showFurniture && (
           <g id="social-furniture" opacity="0.9">
-            {/* Kitchen & Gourmet Island in L-shape on Left side */}
-            <g transform={`translate(${X_RIGHT_START + 12}, ${Y0 + 12})`}>
+            {/* Kitchen L-Counter flush to West wall (Y0+4..Y0+165) and North wall up to Window J01 (X_RIGHT_START+4..X_RIGHT_START+120) */}
+            <g transform={`translate(${X_RIGHT_START + 4}, ${Y0 + 4})`}>
               <path
-                d="M 0 0 L 240 0 L 240 34 L 34 34 L 34 95 L 0 95 Z"
+                d="M 0 0 L 116 0 L 116 28 L 28 28 L 28 161 L 0 161 Z"
                 fill="#2d302a"
                 stroke={wallStroke}
                 strokeWidth="1.2"
               />
-              <text x="120" y="21" fill={subTextColor} fontSize="8" textAnchor="middle">BANCADA COZINHA EM L (PIA + COOKTOP)</text>
-
-              <g transform={`translate(45, 52)`}>
-                <rect x="0" y="0" width="160" height="46" rx="2" fill="#353832" stroke={dimColor} strokeWidth="1.2" />
-                <text x="80" y="27" fill={textColor} fontSize="9" fontWeight="600" textAnchor="middle">
-                  ILHA GOURMET (3,50 × 1,05 m)
-                </text>
-                {[35, 80, 125].map((sx, i) => (
-                  <circle key={`stool-${i}`} cx={sx} cy="60" r="7" fill="#444740" stroke={wallStroke} strokeWidth="1" />
-                ))}
-              </g>
+              {/* Sink & Cooktop architectural details */}
+              <rect x="46" y="5" width="38" height="18" rx="2" fill="none" stroke={dimColor} strokeWidth="0.9" />
+              <circle cx="65" cy="14" r="2" fill={dimColor} />
+              <rect x="6" y="42" width="16" height="28" rx="1" fill="none" stroke={dimColor} strokeWidth="0.9" />
+              <text
+                x="14"
+                y="116"
+                fill={subTextColor}
+                fontSize="7.2"
+                fontWeight="600"
+                textAnchor="middle"
+                transform="rotate(-90 14 116)"
+              >
+                BANCADA EM L
+              </text>
             </g>
 
-            {/* Living Room Area (Sala de Estar on the Right side) */}
-            <g transform={`translate(${X_RIGHT_START + 280}, ${Y0 + W_CONT_SINGLE + 12})`}>
+            {/* Gourmet Island spaced cleanly away from both arms of the L-counter */}
+            <g transform={`translate(${X_RIGHT_START + 92}, ${Y0 + 90})`}>
+              <rect x="0" y="0" width="160" height="46" rx="2" fill="#353832" stroke={dimColor} strokeWidth="1.2" />
+              <text x="80" y="26" fill={textColor} fontSize="8.8" fontWeight="600" textAnchor="middle">
+                ILHA GOURMET (3,50 × 1,05 m)
+              </text>
+              {[35, 80, 125].map((sx, i) => (
+                <circle key={`stool-${i}`} cx={sx} cy="59" r="7" fill="#444740" stroke={wallStroke} strokeWidth="1" />
+              ))}
+            </g>
+
+            {/* Living Room Area: L-Shaped Sofa flush against South & East walls + Coffee Table centered & framed */}
+            <g transform={`translate(${X_RIGHT_END - 180}, ${Y_DECK - 106})`}>
+              {/* L-Shaped Sofa flush to South wall (bottom) and East cargo-door wall (right) */}
               <path
-                d="M 0 0 L 170 0 L 170 40 L 45 40 L 45 80 L 0 80 Z"
+                d="M 136 0 L 176 0 L 176 102 L 0 102 L 0 62 L 136 62 Z"
                 fill="#373a34"
                 stroke={wallStroke}
                 strokeWidth="1.2"
               />
-              <rect x="60" y="48" width="70" height="36" rx="2" fill="#2b2d28" stroke={dimColor} strokeWidth="1" />
-              <text x="95" y="70" fill={subTextColor} fontSize="8" textAnchor="middle">MESA CENTRO</text>
-              <rect x="140" y="55" width="34" height="34" rx="2" fill="#373a34" stroke={wallStroke} strokeWidth="1" />
+              {/* Backrest cushion lines against South & East walls */}
+              <line x1="8" y1="92" x2="166" y2="92" stroke={dimColor} strokeWidth="0.9" opacity="0.7" />
+              <line x1="166" y1="8" x2="166" y2="92" stroke={dimColor} strokeWidth="0.9" opacity="0.7" />
+              {/* Coffee Table centered & symmetrically framed inside the L */}
+              <rect x="31" y="14" width="74" height="34" rx="2" fill="#2b2d28" stroke={dimColor} strokeWidth="1" />
+              <text x="68" y="34" fill={subTextColor} fontSize="7.8" textAnchor="middle">MESA CENTRO</text>
             </g>
           </g>
         )}
 
-        {/* Room Labels for Social Wing */}
-        <g transform={`translate(${X_RIGHT_START + 110}, ${Y0 + 155})`}>
-          <rect x="-8" y="-12" width="165" height="34" fill={bg} opacity="0.94" rx="3" />
-          <text x="0" y="0" fill={textColor} fontSize="13" fontWeight="700">COZINHA & JANTAR</text>
-          <text x="0" y="16" fill={dimColor} fontSize="11" fontFamily="JetBrains Mono, monospace">23,9 m² · PÉ-DIREITO 2,70 m</text>
+        {/* Room Labels for Social Wing (placed cleanly away from all furniture) */}
+        <g transform={`translate(${X_RIGHT_START + 132}, ${Y0 + 50})`}>
+          <rect x="-8" y="-12" width="166" height="32" fill={bg} opacity="0.94" rx="3" />
+          <text x="0" y="0" fill={textColor} fontSize="13" fontWeight="700">COZINHA</text>
+          <text x="0" y="15" fill={dimColor} fontSize="10.5" fontFamily="JetBrains Mono, monospace">23,9 m² · PÉ-DIREITO 2,70 m</text>
         </g>
-        <g transform={`translate(${X_RIGHT_START + 360}, ${Y0 + 155})`}>
-          <rect x="-8" y="-12" width="160" height="34" fill={bg} opacity="0.94" rx="3" />
+        <g transform={`translate(${X_RIGHT_START + 355}, ${Y0 + 48})`}>
+          <rect x="-8" y="-12" width="166" height="32" fill={bg} opacity="0.94" rx="3" />
           <text x="0" y="0" fill={textColor} fontSize="13" fontWeight="700">SALA DE ESTAR</text>
-          <text x="0" y="16" fill={dimColor} fontSize="11" fontFamily="JetBrains Mono, monospace">31,3 m² · PÉ-DIREITO 2,70 m</text>
+          <text x="0" y="15" fill={dimColor} fontSize="10.5" fontFamily="JetBrains Mono, monospace">31,3 m² · PÉ-DIREITO 2,70 m</text>
         </g>
         {showLevels && (
-          <g transform={`translate(${X_RIGHT_START + 235}, ${Y0 + 188})`}>
+          <g transform={`translate(${X_RIGHT_START + 250}, ${Y0 + 195})`}>
             <rect x="-105" y="-10" width="210" height="16" fill={bg} opacity="0.94" rx="2" />
             <text
               x="0"
